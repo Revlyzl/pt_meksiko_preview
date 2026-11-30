@@ -129,12 +129,16 @@
         const stocked = products.filter((product) => product.quantity > 0);
         const rows = [];
         for (let i = 0; i < 30; i++) {
-            const createdAt = daysAgo(randInt(0, 170));
+            // the first few orders are from this week so there is always something to handle
+            const createdAt = daysAgo(i < 6 ? randInt(0, 6) : randInt(0, 170));
             createdAt.setHours(randInt(8, 20), randInt(0, 59), 0, 0);
+            if (createdAt > now) createdAt.setTime(now.getTime() - 3600 * 1000);
             const isOld = createdAt < daysAgo(7);
-            const status = isOld
+            let status = isOld
                 ? pick(['completed', 'completed', 'completed', 'cancelled'])
                 : pick(['pending', 'processing', 'completed']);
+            if (i < 2) status = 'pending';
+            if (i === 2) status = 'processing';
             const customer = pick(customers);
 
             let completedAt = null;
