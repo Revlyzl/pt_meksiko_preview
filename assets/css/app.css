@@ -1,0 +1,41 @@
+/* small additions on top of sb-admin-2 for the static preview */
+
+.demo-badge {
+    font-size: 0.7rem;
+    letter-spacing: 0.03em;
+}
+
+.img-cover {
+    object-fit: cover;
+}
+
+.demo-accounts .btn {
+    font-size: 0.75rem;
+}
+
+.text-pre-line {
+    white-space: pre-line;
+}
+
+/* only print the main card on the invoice and report pages */
+@media print {
+    #accordionSidebar,
+    .topbar,
+    .sticky-footer,
+    .scroll-to-top,
+    .no-print,
+    .alert {
+        display: none !important;
+    }
+
+    #content-wrapper,
+    .container-fluid {
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .card {
+        box-shadow: none !important;
+        border: none !important;
+    }
+}
