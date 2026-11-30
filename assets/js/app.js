@@ -353,6 +353,33 @@
     });
 
     // ------------------------------------------------------------------
+    // cart (cartController@addToCart), used by the catalog and the product detail page
+    // one cart row per user per product, adding again just adds the quantity
+
+    function addToCart(user, productId, quantity, buyNow) {
+        const product = DB.find('products', productId);
+        if (!product) return back('error', 'Product not found');
+        quantity = Math.max(1, parseInt(quantity, 10) || 1);
+
+        const cart = DB.all('carts').find((c) => c.user_id === user.id && c.product_id === product.id);
+        const newQuantity = (cart ? cart.quantity : 0) + quantity;
+        // don't let the customer put more in the cart than what is in stock
+        if (newQuantity > product.quantity) {
+            return back('error', 'Only ' + product.quantity + ' "' + product.name + '" left in stock');
+        }
+
+        if (cart) {
+            DB.update('carts', cart.id, { quantity: newQuantity });
+        } else {
+            DB.insert('carts', { user_id: user.id, product_id: product.id, quantity: newQuantity });
+        }
+
+        // "buy now" adds the product and goes straight to the cart
+        if (buyNow) return redirect('cart.html');
+        back('success', '"' + product.name + '" added to cart');
+    }
+
+    // ------------------------------------------------------------------
     // plugins
 
     function dataTable(selector, options) {
@@ -421,6 +448,7 @@
         page: page,
         guest: guest,
         cartCount: cartCount,
+        addToCart: addToCart,
         openModal: openModal,
         closeModal: closeModal,
         dataTable: dataTable,
