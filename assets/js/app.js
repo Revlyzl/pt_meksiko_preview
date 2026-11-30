@@ -379,6 +379,15 @@
         back('success', '"' + product.name + '" added to cart');
     }
 
+    // give the stock back and mark the order as cancelled (transactionController@cancelAndRestock)
+    function cancelOrder(transaction) {
+        transaction.details.forEach((detail) => {
+            const product = detail.product_id ? DB.find('products', detail.product_id) : null;
+            if (product) product.quantity += detail.quantity;
+        });
+        DB.update('transactions', transaction.id, { status: 'cancelled', updated_at: new Date().toISOString() });
+    }
+
     // ------------------------------------------------------------------
     // plugins
 
@@ -449,6 +458,7 @@
         guest: guest,
         cartCount: cartCount,
         addToCart: addToCart,
+        cancelOrder: cancelOrder,
         openModal: openModal,
         closeModal: closeModal,
         dataTable: dataTable,
